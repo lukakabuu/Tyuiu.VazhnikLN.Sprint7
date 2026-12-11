@@ -1,5 +1,7 @@
+using Microsoft.VisualBasic;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Linq.Expressions;
 using System.Text;
 using Tyuiu.VazhnikLN.Sprint7.Task0.V6.Lib;
 namespace Tyuiu.VazhnikLN.Sprint6.Task0.V6
@@ -12,6 +14,8 @@ namespace Tyuiu.VazhnikLN.Sprint6.Task0.V6
         }
         DataService ds = new DataService();
         public static string[,] matrixdatapacients;
+
+        // МЕТОД ДЛЯ ПОИСКА ПАЦИЕНТА
         private void SearchPacientButton_Click(object sender, EventArgs e)
         {
             try
@@ -22,6 +26,9 @@ namespace Tyuiu.VazhnikLN.Sprint6.Task0.V6
                 matrixdatapacients = ds.GetLoadDataPacients(path);
                 int rows = matrixdatapacients.GetLength(0);
                 int columns = matrixdatapacients.GetLength(1);
+                dataGridViewTask.Rows.Clear();
+                dataGridViewTask.Columns.Clear();
+                dataGridViewTask.ColumnCount = columns;
                 string[] mass = new string[columns];
                 for (int i = 0; i < rows;  i++)
                 {
@@ -32,33 +39,28 @@ namespace Tyuiu.VazhnikLN.Sprint6.Task0.V6
                             mass[j] = matrixdatapacients[i, j];
                         }
                     }
-                    else
-                    {
-                        continue;
-                    }
-                }
+                }      
                 for (int i = 0; i < columns; i++)
                 {
-                    DataOutput.AppendText(mass[i] + Environment.NewLine);
+                    dataGridViewTask.Rows[0].Cells[i].Value = mass[i];
                 }
-                DataOutput.Update();
-                
-                
             }
             catch
             {
                 MessageBox.Show("Ошибка!", "Пациент с такими данными не найден.", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+
+        // КНОПКА, ДЛЯ ИЗМЕНЕНИЯ ДАННЫХ О ПАЦИЕНТЕ
         private void DataChangesButton_Click(object sender, EventArgs e)
         {
-            DataOutput.ReadOnly = false;
+            dataGridViewTask.ReadOnly = false;
             SaveChangesButton.Enabled = true;
         }
         private void SaveChangesButton_Click(Object sender, EventArgs e)
         {
-
-            string[] mass = DataOutput.Lines;
+            dataGridViewTask.EndEdit();
             saveFileDialogTask.FileName = "DataPacients.csv";
             saveFileDialogTask.InitialDirectory = Path.Combine("C:", "DataSprint7");
             saveFileDialogTask.ShowDialog();
@@ -68,15 +70,17 @@ namespace Tyuiu.VazhnikLN.Sprint6.Task0.V6
             {
                 File.Delete(saveFileDialogTask.FileName);
             }
-            int rows = matrixdatapacients.GetLength(0);
-            int columns = matrixdatapacients.GetLength(1);
+            int rows = dataGridViewTask.RowCount;
+            int columns = dataGridViewTask.ColumnCount;
             for (int i = 0; i < rows;  i++)
             {
-                if (matrixdatapacients[i, 0] == mass[0] && matrixdatapacients[i, 1] == mass[1])
+                string gridFIO = dataGridViewTask.Rows[i].Cells[0].Value?.ToString() ?? "";
+                string gridDateBirth = dataGridViewTask.Rows[i].Cells[1].Value?.ToString() ?? "";
+                if (matrixdatapacients[i, 0] == gridFIO && matrixdatapacients[i, 1] == gridDateBirth)
                 {
                     for (int j = 0; j < columns; j++)
                     {
-                        matrixdatapacients[i, j] = mass[j];
+                        matrixdatapacients[i, j] = dataGridViewTask.Rows[i].Cells[j].Value?.ToString() ?? "";
                     }
                 }
             }
@@ -110,57 +114,106 @@ namespace Tyuiu.VazhnikLN.Sprint6.Task0.V6
         }
         private void AddPacientButton_Click(Object sender, EventArgs e)
         {
-            DataOutput.ReadOnly = false;
-            SaveTextButton.Enabled = true;
+        dataGridViewTask.ReadOnly = false;
+        SaveTextButton.Enabled = true;
+        dataGridViewTask.Rows.Clear();
+        dataGridViewTask.Columns.Clear();
+                int columns = 7;
+                dataGridViewTask.ColumnCount = columns;
+                for (int i = 0; i < columns; i++)
+                {
+                    dataGridViewTask.Columns[i].Width = 150;
+                }
+                dataGridViewTask.Rows.Add();
+            try
+            {
+                string path = Path.Combine("C:", "DataSprint7", "DataPacients.csv");
+                matrixdatapacients = ds.GetLoadDataPacients(path);
+            }
+            catch
+            {
+                matrixdatapacients = new string[0, 7];
+            }
         }
         private void SaveNewPacientButton_Click(object sender, EventArgs e)
         {
-            string path = Path.Combine("C:", "DataSprint7", "DataPacients.csv");
-            matrixdatapacients = ds.GetLoadDataPacients(path);
-            DataOutput.ReadOnly = false;
-            string[] massnewpacient = DataOutput.Lines;
-            int rows = matrixdatapacients.GetLength(0) + 1;
-            int columns = matrixdatapacients.GetLength(1);
-            string[,] newmatrixdatapacients = new string[rows, columns];
-            for (int i = 0; i < rows; i++)
+
+            dataGridViewTask.EndEdit();
+            int columns = 7;
+            string[] massnewpacient = new string[columns];
+            DataGridViewRow dataRow = null;
+            foreach (DataGridViewRow row in dataGridViewTask.Rows)
+            {
+                if (!row.IsNewRow)
+                {
+                    dataRow = row;
+                }
+            }
+
+            if (dataRow != null)
             {
                 for (int j = 0; j < columns; j++)
                 {
-                    if (i <= rows - 2)
-                    {
-                        newmatrixdatapacients[i, j] = matrixdatapacients[i, j];
-                    }
-                    else
-                    {
-                        newmatrixdatapacients[i, j] = massnewpacient[j];
-                    }
+                    massnewpacient[j] = dataRow.Cells[j].Value?.ToString() ?? "";
                 }
-            }
-            saveFileDialogTask.FileName = "DataPacients.csv";
-            saveFileDialogTask.InitialDirectory = Path.Combine("C:", "DataSprint7");
-            saveFileDialogTask.ShowDialog();
-            FileInfo fileinfo = new FileInfo(saveFileDialogTask.FileName);
-            bool fileExit = fileinfo.Exists;
-            if (fileExit)
-            {
-                File.Delete(saveFileDialogTask.FileName);
-            }
-            string str = "";
-            for (int i = 0; i < rows + 0; i++)
-            {
-                for (int j = 0; j < columns; j++)
+
+                int oldRows = matrixdatapacients.GetLength(0);
+                int rows = oldRows + 1;
+                string[,] newmatrixdatapacients = new string[rows, columns];
+                for (int i = 0; i < rows; i++)
                 {
-                    if (j != columns - 1)
-                        str = str + newmatrixdatapacients[i, j] + ";";
-                    else
-                        str = str + newmatrixdatapacients[i, j];
+                    for (int j = 0; j < columns; j++)
+                    {
+                        if (i < oldRows)
+                        {
+                            newmatrixdatapacients[i, j] = matrixdatapacients[i, j];
+                        }
+                        else
+                        {
+                            newmatrixdatapacients[i, j] = massnewpacient[j];
+                        }
+                    }
                 }
-                str += Environment.NewLine;
+
+                saveFileDialogTask.FileName = "DataPacients.csv";
+                saveFileDialogTask.InitialDirectory = Path.Combine("C:", "DataSprint7");
+
+                if (saveFileDialogTask.ShowDialog() == DialogResult.OK)
+                {
+                    string fileName = saveFileDialogTask.FileName;
+                    FileInfo fileinfo = new FileInfo(fileName);
+                    if (fileinfo.Exists)
+                    {
+                        File.Delete(fileName);
+                    }
+
+                    StringBuilder str = new StringBuilder();
+                    for (int i = 0; i < rows; i++)
+                    {
+                        for (int j = 0; j < columns; j++)
+                        {
+                            str.Append(newmatrixdatapacients[i, j]);
+                            if (j != columns - 1)
+                                str.Append(";");
+                        }
+                        str.AppendLine();
+                    }
+
+                    File.WriteAllText(fileName, str.ToString(), new UTF8Encoding(true));
+
+                    MessageBox.Show("Новый пациент успешно добавлен!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    dataGridViewTask.Rows.Clear();
+                    dataGridViewTask.ReadOnly = true;
+                    SaveNewPacientButton.Visible = false;
+                    SaveTextButton.Enabled = false;
+                    matrixdatapacients = newmatrixdatapacients;
+                }
             }
-            File.WriteAllText(saveFileDialogTask.FileName, str, new UTF8Encoding(true));
-            DataOutput.Clear();
-            DataOutput.ReadOnly = true;
-            SaveNewPacientButton.Visible = false;
+            else
+            {
+                MessageBox.Show("Нет данных для сохранения. Введите данные в строку добавления.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
     }
 }

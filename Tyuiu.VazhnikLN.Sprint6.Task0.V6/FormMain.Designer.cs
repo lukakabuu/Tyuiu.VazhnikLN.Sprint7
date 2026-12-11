@@ -38,8 +38,8 @@
             HelpButton = new Button();
             PanelRight = new Panel();
             GroupBoxRightPanel = new GroupBox();
+            dataGridViewTask = new DataGridView();
             SaveTextButton = new Button();
-            DataOutput = new TextBox();
             DataPacientTextBox_ReadOnly = new TextBox();
             PanelLeft = new Panel();
             GroupBoxLeft = new GroupBox();
@@ -57,6 +57,7 @@
             PanelTop.SuspendLayout();
             PanelRight.SuspendLayout();
             GroupBoxRightPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dataGridViewTask).BeginInit();
             PanelLeft.SuspendLayout();
             GroupBoxLeft.SuspendLayout();
             SuspendLayout();
@@ -152,8 +153,8 @@
             // 
             // GroupBoxRightPanel
             // 
+            GroupBoxRightPanel.Controls.Add(dataGridViewTask);
             GroupBoxRightPanel.Controls.Add(SaveTextButton);
-            GroupBoxRightPanel.Controls.Add(DataOutput);
             GroupBoxRightPanel.Controls.Add(DataPacientTextBox_ReadOnly);
             GroupBoxRightPanel.Dock = DockStyle.Fill;
             GroupBoxRightPanel.Location = new Point(0, 0);
@@ -162,6 +163,16 @@
             GroupBoxRightPanel.Size = new Size(402, 278);
             GroupBoxRightPanel.TabIndex = 8;
             GroupBoxRightPanel.TabStop = false;
+            // 
+            // dataGridViewTask
+            // 
+            dataGridViewTask.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dataGridViewTask.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridViewTask.Location = new Point(13, 64);
+            dataGridViewTask.Name = "dataGridViewTask";
+            dataGridViewTask.ReadOnly = true;
+            dataGridViewTask.Size = new Size(376, 146);
+            dataGridViewTask.TabIndex = 3;
             // 
             // SaveTextButton
             // 
@@ -176,20 +187,6 @@
             toolTipTask.SetToolTip(SaveTextButton, "Сохранить данные о пациенте в окне");
             SaveTextButton.UseVisualStyleBackColor = true;
             SaveTextButton.Click += SaveTextButton_Click;
-            // 
-            // DataOutput
-            // 
-            DataOutput.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            DataOutput.BackColor = Color.FromArgb(64, 64, 64);
-            DataOutput.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 204);
-            DataOutput.ForeColor = Color.White;
-            DataOutput.Location = new Point(13, 64);
-            DataOutput.Multiline = true;
-            DataOutput.Name = "DataOutput";
-            DataOutput.ReadOnly = true;
-            DataOutput.ScrollBars = ScrollBars.Vertical;
-            DataOutput.Size = new Size(376, 146);
-            DataOutput.TabIndex = 1;
             // 
             // DataPacientTextBox_ReadOnly
             // 
@@ -335,6 +332,7 @@
             PanelRight.ResumeLayout(false);
             GroupBoxRightPanel.ResumeLayout(false);
             GroupBoxRightPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)dataGridViewTask).EndInit();
             PanelLeft.ResumeLayout(false);
             GroupBoxLeft.ResumeLayout(false);
             GroupBoxLeft.PerformLayout();
@@ -360,7 +358,6 @@
         private GroupBox GroupBoxRightPanel;
         private System.ComponentModel.BackgroundWorker backgroundWorker2;
         private TextBox DataPacientTextBox_ReadOnly;
-        private TextBox DataOutput;
         private Button SaveChangesButton;
         private Button DataChangesButton;
         private TextBox NoteTextBox;
@@ -368,5 +365,6 @@
         private Button AddPacientButton;
         private Button SaveTextButton;
         private Button SaveNewPacientButton;
+        private DataGridView dataGridViewTask;
     }
 }
