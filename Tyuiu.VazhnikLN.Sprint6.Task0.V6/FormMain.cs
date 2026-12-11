@@ -146,7 +146,7 @@ namespace Tyuiu.VazhnikLN.Sprint6.Task0.V6
                 File.Delete(saveFileDialogTask.FileName);
             }
             string str = "";
-            for (int i = 0; i < rows; i++)
+            for (int i = 0; i < rows + 0; i++)
             {
                 for (int j = 0; j < columns; j++)
                 {
